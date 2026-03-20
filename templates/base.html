@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}BarberShop{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container nav-content">
+            <a href="/" class="logo">
+                <img src="{{ url_for('static', filename='img/logo.png') }}" alt="BarberShop Logo" class="logo-img">
+            </a>
+            <ul class="nav-links">
+                <li><a href="/#home">Início</a></li>
+                <li><a href="/#servicos">Serviços</a></li>
+                <li><a href="/#barbeiros">Barbeiros</a></li>
+                {% if current_user.is_authenticated %}
+                    {% if current_user.is_admin %}
+                        <li><a href="/admin">Painel Admin</a></li>
+                    {% else %}
+                        <li><a href="/meus-agendamentos">Meus Agendamentos</a></li>
+                    {% endif %}
+                    <li>
+                        <div class="user-info">
+                            <div class="user-avatar">
+                                {% if current_user.foto %}
+                                    <img src="{{ url_for('static', filename='uploads/' + current_user.foto) }}" alt="{{ current_user.nome }}">
+                                {% else %}
+                                    <span>{{ current_user.nome[0]|upper }}</span>
+                                {% endif %}
+                            </div>
+                            <span class="user-name">{{ current_user.nome.split()[0] }}</span>
+                        </div>
+                    </li>
+                    <li><a href="/auth/logout" class="btn-nav">Sair</a></li>
+                {% else %}
+                    <li><a href="/login" class="btn-nav">Entrar</a></li>
+                {% endif %}
+            </ul>
+            <button class="menu-toggle" id="menuToggle">☰</button>
+        </div>
+    </nav>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div class="flash-messages">
+                {% for category, message in messages %}
+                    <div class="flash flash-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2026 BARBERSHOP &mdash; Todos os direitos reservados.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Cadastro - BARBERSHOP{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-box">
+            <h2 class="auth-title">CADASTRO</h2>
+            <p class="auth-subtitle">Crie sua conta para começar a agendar</p>
+            <form action="/auth/registro" method="POST" class="auth-form" enctype="multipart/form-data">
+                <div class="form-group foto-upload-group">
+                    <label>FOTO DE PERFIL</label>
+                    <div class="foto-upload">
+                        <div class="foto-preview" id="fotoPreview">
+                            <span>+</span>
+                        </div>
+                        <input type="file" id="foto" name="foto" accept="image/png,image/jpeg,image/webp" hidden>
+                        <button type="button" class="btn-upload" onclick="document.getElementById('foto').click()">ESCOLHER FOTO</button>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="nome">NOME COMPLETO</label>
+                    <input type="text" id="nome" name="nome" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="email">E-MAIL</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="telefone">TELEFONE</label>
+                    <input type="tel" id="telefone" name="telefone" required placeholder="(99) 99999-9999">
+                </div>
+                <div class="form-group">
+                    <label for="senha">SENHA</label>
+                    <input type="password" id="senha" name="senha" required>
+                </div>
+                <div class="form-group">
+                    <label for="senha_confirmacao">CONFIRMAR SENHA</label>
+                    <input type="password" id="senha_confirmacao" name="senha_confirmacao" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">CRIAR CONTA</button>
+            </form>
+            <div class="auth-footer">
+                <p>Já tem uma conta? <a href="/login">Faça login</a></p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('foto').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('fotoPreview');
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+            preview.innerHTML = '<img src="' + ev.target.result + '" alt="Preview">';
+        };
+        reader.readAsDataURL(file);
+    }
+});
+</script>
+{% endblock %}

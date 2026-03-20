@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Login - BARBERSHOP{% endblock %}
+
+{% block content %}
+<section class="auth-section">
+    <div class="container">
+        <div class="auth-box">
+            <h2 class="auth-title">ENTRAR</h2>
+            <p class="auth-subtitle">Faça login para agendar seu horário</p>
+            <form action="/auth/login" method="POST" class="auth-form">
+                <div class="form-group">
+                    <label for="email">E-MAIL</label>
+                    <input type="email" id="email" name="email" required autofocus>
+                </div>
+                <div class="form-group">
+                    <label for="senha">SENHA</label>
+                    <input type="password" id="senha" name="senha" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">ENTRAR</button>
+            </form>
+            <div class="auth-footer">
+                <p>Ainda não tem conta? <a href="/registro">Cadastre-se aqui</a></p>
+            </div>
+            <div class="auth-demo">
+                <h4>Contas de teste:</h4>
+                <p><strong>Admin:</strong> admin@barbershop.com / admin123</p>
+                <p><strong>Cliente:</strong> cliente@teste.com / cliente123</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

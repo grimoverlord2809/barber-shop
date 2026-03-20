@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Meus Agendamentos - BARBERSHOP{% endblock %}
+
+{% block content %}
+<section class="section admin-section">
+    <div class="container">
+        <h2 class="section-title">MEUS AGENDAMENTOS</h2>
+        
+        <div class="agendamento-actions">
+            <button class="btn btn-primary" onclick="document.getElementById('novoAgendamentoArea').classList.toggle('hidden')">NOVO AGENDAMENTO</button>
+        </div>
+
+        <!-- Formulário Inline de Novo Agendamento -->
+        <div id="novoAgendamentoArea" class="admin-panel hidden">
+            <h3 class="panel-title">MARCA AÍ TEU HORÁRIO</h3>
+            <form class="form-agendar" id="formAgendar">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="servico_id">SERVIÇO</label>
+                        <select id="servico_id" name="servico_id" required>
+                            <option value="">Escolha o serviço</option>
+                            {% for s in servicos %}
+                            <option value="{{ s.id }}">{{ s.nome }} - R$ {{ "%.2f"|format(s.preco) }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="barbeiro_id">BARBEIRO</label>
+                        <select id="barbeiro_id" name="barbeiro_id" required>
+                            <option value="">Escolha o barbeiro</option>
+                            {% for b in barbeiros %}
+                            <option value="{{ b.id }}">{{ b.nome }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="data">DATA</label>
+                        <input type="date" id="data" name="data" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="hora">HORÁRIO</label>
+                        <select id="hora" name="hora" required>
+                            <option value="">Selecione barbeiro e data primeiro</option>
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">CONFIRMAR AGENDAMENTO</button>
+            </form>
+            <div id="msgAgendamento" class="msg-feedback" style="display:none;"></div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Barbeiro</th>
+                        <th>Serviço</th>
+                        <th>Data</th>
+                        <th>Hora</th>
+                        <th>Status</th>
+                        <th>Valor</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for a in agendamentos %}
+                    <tr>
+                        <td>{{ a.id }}</td>
+                        <td>{{ a.barbeiro.nome }}</td>
+                        <td>{{ a.servico.nome }}</td>
+                        <td>{{ a.data.strftime('%d/%m/%Y') }}</td>
+                        <td>{{ a.hora }}</td>
+                        <td>
+                            <span class="badge badge-{{ a.status }}">{{ a.status|capitalize }}</span>
+                        </td>
+                        <td>R$ {{ "%.2f"|format(a.servico.preco) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center">Você ainda não tem agendamentos.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/agendamento.js') }}"></script>
+{% endblock %}

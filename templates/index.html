@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+{% block title %}BARBERSHOP - Barbearia Masculina{% endblock %}
+
+{% block content %}
+<!-- Hero -->
+<section class="hero" id="home">
+    <div class="hero-bg" style="background-image: url('https://images.pexels.com/photos/1805600/pexels-photo-1805600.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1');"></div>
+    <div class="hero-overlay"></div>
+    <div class="container hero-content">
+        <span class="hero-tag">BARBEARIA MASCULINA</span>
+        <h1>CORTE BRUTO.<br>ESTILO PRÓPRIO.</h1>
+        <p>Navalha afiada, mão firme e respeito pelo seu estilo. Aqui não é salão — é barbearia de verdade.</p>
+        <a href="#agendar" class="btn btn-primary">MARCAR HORÁRIO</a>
+    </div>
+</section>
+
+<!-- Sobre -->
+<section class="section" id="sobre">
+    <div class="container about-grid">
+        <div class="about-img">
+            <img src="https://i.pinimg.com/736x/2b/4b/6c/2b4b6c836070105a5cb73685f6bd6838.jpg" alt="Interior da barbearia" loading="lazy">
+        </div>
+        <div class="about-text">
+            <h2 class="section-title left">QUEM SOMOS</h2>
+            <p>Mais do que cortar cabelo, criamos experiências. Um lugar onde homem é homem: cadeira de couro, cerveja gelada e conversa boa enquanto o barbeiro faz o trabalho dele.</p>
+            <p>Cada profissional aqui domina a navalha, a máquina e a tesoura. Sem frescura, só resultado.</p>
+            <div class="about-stats">
+                <div class="stat">
+                    <strong>+2.500</strong>
+                    <span>Cortes feitos</span>
+                </div>
+                <div class="stat">
+                    <strong>3</strong>
+                    <span>Barbeiros</span>
+                </div>
+                <div class="stat">
+                    <strong>5★</strong>
+                    <span>Avaliação</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Serviços -->
+<section class="section section-dark" id="servicos">
+    <div class="container">
+        <h2 class="section-title">O QUE A GENTE FAZ</h2>
+        <div class="cards-grid">
+            {% for s in servicos %}
+            <div class="card">
+                <div class="card-stripe"></div>
+                <h3>{{ s.nome }}</h3>
+                <p>{{ s.descricao }}</p>
+                <div class="card-footer">
+                    <span class="price">R$ {{ "%.2f"|format(s.preco) }}</span>
+                    <span class="duration">{{ s.duracao_min }} min</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Galeria -->
+<section class="section" id="galeria">
+    <div class="container">
+        <h2 class="section-title">NOSSO TRABALHO</h2>
+        <div class="gallery-grid">
+            <div class="gallery-item">
+                <img src="https://blog.savellicalcados.com.br/wp-content/uploads/2023/06/man-barbershop-salon-doing-haircut-beard-trim-scaled.jpg" alt="Corte na barbearia" loading="lazy">
+            </div>
+            <div class="gallery-item">
+                <img src="https://media.istockphoto.com/id/1773270658/pt/foto/professional-hairdresser-working-with-bearded-client-in-barbershop-closeup-black-and-white.jpg?s=612x612&w=0&k=20&c=8pxiSlaIkonkkyM1uFwqfEqr76PcKZ9io_3CdArvfWg=" alt="Barbeiro trabalhando" loading="lazy">
+            </div>
+            <div class="gallery-item">
+                <img src="https://images.pexels.com/photos/1805600/pexels-photo-1805600.jpeg?auto=compress&cs=tinysrgb&w=1260&h=750&dpr=1" alt="Barbearia" loading="lazy">
+            </div>
+            <div class="gallery-item">
+                <img src="https://i.pinimg.com/736x/2b/4b/6c/2b4b6c836070105a5cb73685f6bd6838.jpg" alt="Ambiente da barbearia" loading="lazy">
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Barbeiros -->
+<section class="section section-dark" id="barbeiros">
+    <div class="container">
+        <h2 class="section-title">OS CARAS</h2>
+        <div class="cards-grid">
+            {% for b in barbeiros %}
+            <div class="card barber-card">
+                <div class="barber-avatar">{{ b.nome[0] }}</div>
+                <h3>{{ b.nome }}</h3>
+                <p>{{ b.especialidade }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<!-- Agendamento -->
+<section class="section" id="agendar">
+    <div class="container">
+        <h2 class="section-title">MARCA AÍ TEU HORÁRIO</h2>
+        {% if current_user.is_authenticated %}
+        <form class="form-agendar" id="formAgendar">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="servico_id">SERVIÇO</label>
+                    <select id="servico_id" name="servico_id" required>
+                        <option value="">Escolha o serviço</option>
+                        {% for s in servicos %}
+                        <option value="{{ s.id }}">{{ s.nome }} - R$ {{ "%.2f"|format(s.preco) }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="barbeiro_id">BARBEIRO</label>
+                    <select id="barbeiro_id" name="barbeiro_id" required>
+                        <option value="">Escolha o barbeiro</option>
+                        {% for b in barbeiros %}
+                        <option value="{{ b.id }}">{{ b.nome }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="data">DATA</label>
+                    <input type="date" id="data" name="data" required>
+                </div>
+                <div class="form-group">
+                    <label for="hora">HORÁRIO</label>
+                    <select id="hora" name="hora" required>
+                        <option value="">Selecione barbeiro e data primeiro</option>
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">CONFIRMAR AGENDAMENTO</button>
+        </form>
+        <div id="msgAgendamento" class="msg-feedback" style="display:none;"></div>
+        {% else %}
+        <div class="auth-required">
+            <p>Para agendar, você precisa estar logado.</p>
+            <a href="/login" class="btn btn-primary">FAZER LOGIN</a>
+            <a href="/registro" class="btn btn-secondary">CRIAR CONTA</a>
+        </div>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Localização / Contato -->
+<section class="section section-dark" id="contato">
+    <div class="container text-center">
+        <h2 class="section-title">ONDE ESTAMOS</h2>
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-icon-box">📍</div>
+                <h4>ENDEREÇO</h4>
+                <p>Rua da Barbearia, 123 - Centro</p>
+            </div>
+            <div class="info-item">
+                <div class="info-icon-box">🕐</div>
+                <h4>FUNCIONAMENTO</h4>
+                <p>Seg-Sáb: 08h às 19h</p>
+            </div>
+            <div class="info-item">
+                <div class="info-icon-box">📞</div>
+                <h4>CONTATO</h4>
+                <p>(86) 99999-0000</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Formulário de Contato -->
+<section class="section" id="fale-conosco">
+    <div class="container">
+        <h2 class="section-title">FALE CONOSCO</h2>
+        <p class="section-desc text-center" style="color:var(--text-muted); margin-bottom:30px">Envie sua mensagem e entraremos em contato o mais breve possível.</p>
+        <form action="/contato" method="POST" class="contato-form">
+            <div class="crud-grid-2">
+                <div class="form-group">
+                    <input type="text" name="nome" required placeholder="Seu nome">
+                </div>
+                <div class="form-group">
+                    <input type="email" name="email" required placeholder="Seu e-mail">
+                </div>
+            </div>
+            <div class="form-group">
+                <input type="tel" name="telefone" placeholder="Telefone (opcional)">
+            </div>
+            <div class="form-group">
+                <textarea name="mensagem" required placeholder="Sua mensagem..."></textarea>
+            </div>
+            <div class="text-center">
+                <button type="submit" class="btn btn-primary">ENVIAR MENSAGEM</button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/agendamento.js') }}"></script>
+{% endblock %}

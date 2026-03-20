@@ -1,0 +1,402 @@
+{% extends "base.html" %}
+{% block title %}BARBERSHOP - Painel Admin{% endblock %}
+
+{% block content %}
+<section class="section admin-section">
+    <div class="container">
+        <h2 class="section-title">PAINEL ADMINISTRATIVO</h2>
+
+        <!-- Abas -->
+        <div class="admin-tabs">
+            <a href="/admin?aba=agendamentos" class="admin-tab {% if aba == 'agendamentos' %}active{% endif %}">Agendamentos</a>
+            <a href="/admin?aba=servicos" class="admin-tab {% if aba == 'servicos' %}active{% endif %}">Serviços</a>
+            <a href="/admin?aba=barbeiros" class="admin-tab {% if aba == 'barbeiros' %}active{% endif %}">Barbeiros</a>
+            <a href="/admin?aba=clientes" class="admin-tab {% if aba == 'clientes' %}active{% endif %}">Clientes</a>
+            <a href="/admin?aba=contatos" class="admin-tab {% if aba == 'contatos' %}active{% endif %}">
+                Contatos
+                {% set nao_lidos = contatos|selectattr('lido', 'false')|list|length %}
+                {% if nao_lidos > 0 %}<span class="tab-badge">{{ nao_lidos }}</span>{% endif %}
+            </a>
+        </div>
+
+        <!-- ═══════ ABA AGENDAMENTOS ═══════ -->
+        {% if aba == 'agendamentos' %}
+        <div class="admin-panel">
+            <div class="panel-header-row">
+                <h3 class="panel-title">TODOS OS AGENDAMENTOS</h3>
+                <button class="btn btn-primary" onclick="abrirModalCriarAgendamento()">+ CRIAR AGENDAMENTO</button>
+            </div>
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Cliente</th><th>Telefone</th><th>Origem</th><th>Barbeiro</th>
+                            <th>Serviço</th><th>Data</th><th>Hora</th><th>Status</th><th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in agendamentos %}
+                        <tr>
+                            <td>{{ a.id }}</td>
+                            <td>{{ a.nome_cliente }}</td>
+                            <td>{{ a.telefone_cliente }}</td>
+                            <td><span class="badge badge-{{ 'confirmado' if a.origem == 'telegram' else 'concluido' }}">{{ a.origem|capitalize }}</span></td>
+                            <td>{{ a.barbeiro.nome }}</td>
+                            <td>{{ a.servico.nome }}</td>
+                            <td>{{ a.data.strftime('%d/%m/%Y') }}</td>
+                            <td>{{ a.hora }}</td>
+                            <td><span class="badge badge-{{ a.status }}">{{ a.status|capitalize }}</span></td>
+                            <td class="acoes">
+                                {% if a.status == 'pendente' %}
+                                <button class="btn-sm btn-confirmar" onclick="atualizarStatus({{ a.id }}, 'confirmado')">Confirmar</button>
+                                <button class="btn-sm btn-cancelar" onclick="atualizarStatus({{ a.id }}, 'cancelado')">Cancelar</button>
+                                {% elif a.status == 'confirmado' %}
+                                <button class="btn-sm btn-concluir" onclick="atualizarStatus({{ a.id }}, 'concluido')">Concluir</button>
+                                <button class="btn-sm btn-cancelar" onclick="atualizarStatus({{ a.id }}, 'cancelado')">Cancelar</button>
+                                {% else %}
+                                <span class="text-muted">—</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="10" class="text-center">Nenhum agendamento encontrado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ═══════ ABA SERVIÇOS ═══════ -->
+        {% if aba == 'servicos' %}
+        <div class="admin-panel">
+            <h3 class="panel-title">GERENCIAR SERVIÇOS</h3>
+            <div class="crud-form-wrapper">
+                <h4 class="form-subtitle">NOVO SERVIÇO</h4>
+                <form action="/admin/servico/novo" method="POST" class="crud-form">
+                    <div class="crud-grid">
+                        <div class="form-group">
+                            <label>Nome</label>
+                            <input type="text" name="nome" required placeholder="Ex: Corte Masculino">
+                        </div>
+                        <div class="form-group">
+                            <label>Descrição</label>
+                            <input type="text" name="descricao" placeholder="Ex: Corte com máquina e tesoura">
+                        </div>
+                        <div class="form-group">
+                            <label>Preço (R$)</label>
+                            <input type="number" name="preco" step="0.01" min="0" required placeholder="35.00">
+                        </div>
+                        <div class="form-group">
+                            <label>Duração (min)</label>
+                            <input type="number" name="duracao_min" min="5" required placeholder="30" value="30">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">CADASTRAR</button>
+                </form>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Nome</th><th>Descrição</th><th>Preço</th>
+                            <th>Duração</th><th>Status</th><th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for s in servicos %}
+                        <tr>
+                            <td>{{ s.id }}</td>
+                            <td>{{ s.nome }}</td>
+                            <td>{{ s.descricao or '—' }}</td>
+                            <td>R$ {{ '%.2f'|format(s.preco) }}</td>
+                            <td>{{ s.duracao_min }} min</td>
+                            <td><span class="badge {% if s.ativo %}badge-confirmado{% else %}badge-cancelado{% endif %}">{{ 'Ativo' if s.ativo else 'Inativo' }}</span></td>
+                            <td class="acoes">
+                                <button class="btn-sm btn-confirmar" onclick="abrirModalServico({{ s.id }}, '{{ s.nome }}', '{{ s.descricao or '' }}', {{ s.preco }}, {{ s.duracao_min }}, {{ 'true' if s.ativo else 'false' }})">Editar</button>
+                                <form action="/admin/servico/{{ s.id }}/excluir" method="POST" style="display:inline" onsubmit="return confirm('Excluir serviço {{ s.nome }}?')">
+                                    <button type="submit" class="btn-sm btn-cancelar">Excluir</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center">Nenhum serviço cadastrado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ═══════ ABA BARBEIROS ═══════ -->
+        {% if aba == 'barbeiros' %}
+        <div class="admin-panel">
+            <h3 class="panel-title">GERENCIAR BARBEIROS</h3>
+            <div class="crud-form-wrapper">
+                <h4 class="form-subtitle">NOVO BARBEIRO</h4>
+                <form action="/admin/barbeiro/novo" method="POST" class="crud-form" enctype="multipart/form-data">
+                    <div class="crud-grid">
+                        <div class="form-group">
+                            <label>Nome</label>
+                            <input type="text" name="nome" required placeholder="Ex: Carlos Silva">
+                        </div>
+                        <div class="form-group">
+                            <label>Especialidade</label>
+                            <input type="text" name="especialidade" placeholder="Ex: Corte Degradê, Barba">
+                        </div>
+                        <div class="form-group">
+                            <label>Foto</label>
+                            <input type="file" name="foto" accept="image/png,image/jpeg,image/webp">
+                        </div>
+                    </div>
+                    <button type="submit" class="btn btn-primary">CADASTRAR</button>
+                </form>
+            </div>
+
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Foto</th><th>Nome</th><th>Especialidade</th><th>Status</th><th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for b in barbeiros %}
+                        <tr>
+                            <td>{{ b.id }}</td>
+                            <td>
+                                <div class="table-avatar">
+                                    {% if b.foto and b.foto != 'default.png' %}
+                                    <img src="{{ url_for('static', filename='uploads/' + b.foto) }}" alt="{{ b.nome }}">
+                                    {% else %}
+                                    <span>{{ b.nome[0]|upper }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>{{ b.nome }}</td>
+                            <td>{{ b.especialidade or '—' }}</td>
+                            <td><span class="badge {% if b.ativo %}badge-confirmado{% else %}badge-cancelado{% endif %}">{{ 'Ativo' if b.ativo else 'Inativo' }}</span></td>
+                            <td class="acoes">
+                                <button class="btn-sm btn-confirmar" onclick="abrirModalBarbeiro({{ b.id }}, '{{ b.nome }}', '{{ b.especialidade or '' }}', {{ 'true' if b.ativo else 'false' }})">Editar</button>
+                                <form action="/admin/barbeiro/{{ b.id }}/excluir" method="POST" style="display:inline" onsubmit="return confirm('Excluir barbeiro {{ b.nome }}?')">
+                                    <button type="submit" class="btn-sm btn-cancelar">Excluir</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="6" class="text-center">Nenhum barbeiro cadastrado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ═══════ ABA CLIENTES ═══════ -->
+        {% if aba == 'clientes' %}
+        <div class="admin-panel">
+            <h3 class="panel-title">CLIENTES CADASTRADOS</h3>
+            <div class="table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>#</th><th>Foto</th><th>Nome</th><th>E-mail</th>
+                            <th>Telefone</th><th>Agendamentos</th><th>Cadastro</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for c in clientes %}
+                        <tr>
+                            <td>{{ c.id }}</td>
+                            <td>
+                                <div class="table-avatar">
+                                    {% if c.foto %}
+                                    <img src="{{ url_for('static', filename='uploads/' + c.foto) }}" alt="{{ c.nome }}">
+                                    {% else %}
+                                    <span>{{ c.nome[0]|upper }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>{{ c.nome }}</td>
+                            <td>{{ c.email }}</td>
+                            <td>{{ c.telefone or '—' }}</td>
+                            <td>{{ c.agendamentos|length }}</td>
+                            <td>{{ c.criado_em.strftime('%d/%m/%Y') }}</td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center">Nenhum cliente cadastrado.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ═══════ ABA CONTATOS ═══════ -->
+        {% if aba == 'contatos' %}
+        <div class="admin-panel">
+            <h3 class="panel-title">MENSAGENS DE CONTATO</h3>
+            {% if contatos %}
+            <div class="contatos-lista">
+                {% for c in contatos %}
+                <div class="contato-card {% if not c.lido %}contato-novo{% endif %}">
+                    <div class="contato-header">
+                        <div>
+                            <strong>{{ c.nome }}</strong>
+                            {% if not c.lido %}<span class="badge badge-pendente">Novo</span>{% endif %}
+                        </div>
+                        <span class="contato-data">{{ c.criado_em.strftime('%d/%m/%Y %H:%M') }}</span>
+                    </div>
+                    <div class="contato-info">
+                        <span>{{ c.email }}</span>
+                        {% if c.telefone %}<span> · {{ c.telefone }}</span>{% endif %}
+                    </div>
+                    <p class="contato-msg">{{ c.mensagem }}</p>
+                    <div class="contato-acoes">
+                        {% if not c.lido %}
+                        <form action="/admin/contato/{{ c.id }}/lido" method="POST" style="display:inline">
+                            <button type="submit" class="btn-sm btn-confirmar">Marcar como lido</button>
+                        </form>
+                        {% endif %}
+                        <form action="/admin/contato/{{ c.id }}/excluir" method="POST" style="display:inline" onsubmit="return confirm('Excluir esta mensagem?')">
+                            <button type="submit" class="btn-sm btn-cancelar">Excluir</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-center text-muted" style="padding:40px 0">Nenhuma mensagem recebida.</p>
+            {% endif %}
+        </div>
+        {% endif %}
+
+    </div>
+</section>
+
+<!-- Modal Editar Serviço -->
+<div class="modal-overlay" id="modalServico">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>EDITAR SERVIÇO</h3>
+            <button class="modal-close" onclick="fecharModal('modalServico')">&times;</button>
+        </div>
+        <form id="formEditarServico" method="POST" class="crud-form">
+            <div class="form-group">
+                <label>Nome</label>
+                <input type="text" name="nome" id="editServicoNome" required>
+            </div>
+            <div class="form-group">
+                <label>Descrição</label>
+                <input type="text" name="descricao" id="editServicoDesc">
+            </div>
+            <div class="crud-grid-2">
+                <div class="form-group">
+                    <label>Preço (R$)</label>
+                    <input type="number" name="preco" id="editServicoPreco" step="0.01" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label>Duração (min)</label>
+                    <input type="number" name="duracao_min" id="editServicoDuracao" min="5" required>
+                </div>
+            </div>
+            <div class="form-group checkbox-group">
+                <label><input type="checkbox" name="ativo" id="editServicoAtivo" checked> Ativo</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">SALVAR</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Editar Barbeiro -->
+<div class="modal-overlay" id="modalBarbeiro">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>EDITAR BARBEIRO</h3>
+            <button class="modal-close" onclick="fecharModal('modalBarbeiro')">&times;</button>
+        </div>
+        <form id="formEditarBarbeiro" method="POST" class="crud-form" enctype="multipart/form-data">
+            <div class="form-group">
+                <label>Nome</label>
+                <input type="text" name="nome" id="editBarbeiroNome" required>
+            </div>
+            <div class="form-group">
+                <label>Especialidade</label>
+                <input type="text" name="especialidade" id="editBarbeiroEsp">
+            </div>
+            <div class="form-group">
+                <label>Nova Foto (opcional)</label>
+                <input type="file" name="foto" accept="image/png,image/jpeg,image/webp">
+            </div>
+            <div class="form-group checkbox-group">
+                <label><input type="checkbox" name="ativo" id="editBarbeiroAtivo" checked> Ativo</label>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">SALVAR</button>
+        </form>
+    </div>
+</div>
+
+<!-- Modal Criar Agendamento -->
+<div class="modal-overlay" id="modalCriarAgendamento">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3>CRIAR AGENDAMENTO</h3>
+            <button class="modal-close" onclick="fecharModal('modalCriarAgendamento')">&times;</button>
+        </div>
+        <form id="formCriarAgendamento" class="crud-form">
+            <div class="form-group">
+                <label>Cliente</label>
+                <select id="criarAgCliente" required>
+                    <option value="">Selecione o cliente</option>
+                    {% for c in clientes %}
+                    <option value="{{ c.id }}">{{ c.nome }} ({{ c.email }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="crud-grid-2">
+                <div class="form-group">
+                    <label>Barbeiro</label>
+                    <select id="criarAgBarbeiro" required>
+                        <option value="">Selecione</option>
+                        {% for b in barbeiros %}
+                        {% if b.ativo %}
+                        <option value="{{ b.id }}">{{ b.nome }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Serviço</label>
+                    <select id="criarAgServico" required>
+                        <option value="">Selecione</option>
+                        {% for s in servicos %}
+                        {% if s.ativo %}
+                        <option value="{{ s.id }}">{{ s.nome }} - R$ {{ '%.2f'|format(s.preco) }}</option>
+                        {% endif %}
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="crud-grid-2">
+                <div class="form-group">
+                    <label>Data</label>
+                    <input type="date" id="criarAgData" required>
+                </div>
+                <div class="form-group">
+                    <label>Horário</label>
+                    <select id="criarAgHora" required>
+                        <option value="">Selecione barbeiro e data</option>
+                    </select>
+                </div>
+            </div>
+            <div id="msgCriarAg" class="msg-feedback" style="display:none;"></div>
+            <button type="submit" class="btn btn-primary btn-block">CRIAR AGENDAMENTO</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}
